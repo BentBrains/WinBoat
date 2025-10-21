@@ -21,6 +21,15 @@ export type WinboatConfigObj = {
     advancedFeatures: boolean;
     multiMonitor: number;
     rdpArgs: RdpArg[];
+    snapshotMaxCount: number;
+    snapshotCompression: boolean;
+    snapshotPath: string;
+    snapshotsInProgress: Record<string, {
+            name: string;
+            timestamp: number;
+            currentSize: number;
+            containerId?: string;
+        }>;
 };
 
 const defaultConfig: WinboatConfigObj = {
@@ -34,6 +43,10 @@ const defaultConfig: WinboatConfigObj = {
     advancedFeatures: false,
     multiMonitor: 0,
     rdpArgs: [],
+    snapshotMaxCount: 3,
+    snapshotCompression: true,
+    snapshotPath: path.join(WINBOAT_DIR, "snapshots"),
+    snapshotsInProgress: {},
 };
 
 export class WinboatConfig {
@@ -113,7 +126,7 @@ export class WinboatConfig {
 
             return { ...configObj };
         } catch (e) {
-            console.error("Config’s borked, outputting the default:", e);
+          console.error("Config’s borked, outputting the default:", e);
             return { ...defaultConfig };
         }
     }
